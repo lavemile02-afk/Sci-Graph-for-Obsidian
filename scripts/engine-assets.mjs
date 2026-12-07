@@ -3,7 +3,13 @@
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
-const pack = (buffer) => gzipSync(buffer, { level: 9 }).toString('base64');
+// Byte 9 of a gzip header names the system that compressed: set to "unknown", so that main.js is the same
+// whether it is built on Windows or on Linux, and a rebuild from the sources matches the released file.
+const pack = (buffer) => {
+	const packed = gzipSync(buffer, { level: 9 });
+	packed[9] = 255;
+	return packed.toString('base64');
+};
 
 export const engineAssets = {
 	name: 'engine-assets',

@@ -2,6 +2,7 @@
 //
 //   cargo build --release --target wasm32-unknown-unknown   (in engine)
 //   wasm-bindgen --target web --out-dir engine/pkg <the .wasm>
+// then delete the "tslint:disable" and "eslint-disable" lines of the two .d.ts files: the plugin directory refuses them.
 //   node engine/measure.mjs
 //
 // Fidelity is measured against data/apa-reference-samples/ when it exists:

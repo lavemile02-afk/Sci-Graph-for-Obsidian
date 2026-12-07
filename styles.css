@@ -568,7 +568,7 @@
 		width: 22%;
 	}
 
-	.sci-graph-side:has(.sci-graph-controls:not(.is-collapsed)) .sci-graph-quick {
+	.sci-graph-side.has-open-panel .sci-graph-quick {
 		display: none;
 	}
 }
@@ -830,7 +830,7 @@
 
 .sci-graph-work-sheet .sci-graph-extraction-has-quote {
 	cursor: pointer;
-	text-decoration: underline dotted var(--text-faint);
+	border-bottom: 1px dotted var(--text-faint);
 }
 
 .sci-graph-work-sheet .sci-graph-extraction-quote {

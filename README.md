@@ -86,7 +86,9 @@ No account, no telemetry, no advertising. The plugin makes network requests only
 
 Vectors are computed on your computer; the text of your notes is never sent anywhere.
 
-**Files outside the vault**: only when you ask. **Import a bibliography file** can read a file anywhere on the computer, and **Export the corpus** writes to the folder you choose.
+**Files outside the vault**: only when you ask. **Import a bibliography file** can read a file anywhere on the computer; **Export the corpus** and **Send works** write to the folder you choose. This is why the plugin uses Node's file system, and is desktop only.
+
+**The rest of the vault**: the plugin lists the vault's files to find your literature notes and, for an import, the bibliography files. The clipboard is only written, by the buttons that copy a reference or a citation; it is never read. The drawing library (Pixi.js) builds some of its own functions at run time (`new Function`); nothing downloaded or read from your notes is ever run as code.
 
 ## What is kept, and where
 

@@ -79,6 +79,8 @@ export function buildPanels(host: PanelHost): Panels {
 			setIcon(p.button, open ? 'x' : p.icon);
 			p.button.toggleClass('is-active', open);
 		}
+		// For the style sheet: in a narrow view an open panel takes the quick bar's room.
+		side.toggleClass('has-open-panel', which !== null);
 		host.panelChanged();
 	};
 	for (const p of panels) p.button.addEventListener('click', () => setOpen(p.panel.hasClass('is-collapsed') ? p.panel : null));

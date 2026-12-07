@@ -1,0 +1,72 @@
+[
+	{
+		"id": "http://zotero.org/users/local/kQ3fT9aB/items/7XK2QPZM",
+		"type": "article-journal",
+		"title": "Blanket bog in Newfoundland. Part 2. Hydrological processes",
+		"container-title": "Journal of Hydrology",
+		"page": "103-119",
+		"volume": "135",
+		"issue": "1-4",
+		"source": "DOI.org (Crossref)",
+		"abstract": "The water balance of a blanket bog was measured over two seasons.",
+		"DOI": "10.1016/0022-1694(92)90083-8",
+		"ISSN": "00221694",
+		"language": "en",
+		"author": [{ "family": "Price", "given": "Jonathan S." }],
+		"issued": { "date-parts": [["1992", 7]] }
+	},
+	{
+		"id": "http://zotero.org/users/local/kQ3fT9aB/items/R4D8MN2W",
+		"type": "article-journal",
+		"title": "North American approach to the restoration of Sphagnum dominated peatlands",
+		"container-title": "Wetlands Ecology and Management",
+		"page": "3-20",
+		"volume": "11",
+		"issue": "1-2",
+		"DOI": "10.1023/A:1022011027946",
+		"author": [
+			{ "family": "Rochefort", "given": "Line" },
+			{ "family": "Quinty", "given": "François" },
+			{ "family": "Campeau", "given": "Suzanne" },
+			{ "family": "Johnson", "given": "Kurt W." },
+			{ "family": "Malterer", "given": "Thomas J." }
+		],
+		"issued": { "date-parts": [[2003]] },
+		"keyword": "restoration, Sphagnum, moss layer transfer"
+	},
+	{
+		"id": "http://zotero.org/users/local/kQ3fT9aB/items/P7HV3C9E",
+		"type": "article-journal",
+		"title": "Prompt rewetting of drained peatlands reduces climate warming despite methane emissions",
+		"container-title": "Nature Communications",
+		"page": "1644",
+		"volume": "11",
+		"issue": "1",
+		"DOI": "10.1038/s41467-020-15499-z",
+		"author": [
+			{ "family": "Günther", "given": "Anke" },
+			{ "family": "Barthelmes", "given": "Alexandra" },
+			{ "family": "Huth", "given": "Vytas" }
+		],
+		"issued": { "date-parts": [[2020, 4, 2]] }
+	},
+	{
+		"id": "http://zotero.org/users/local/kQ3fT9aB/items/D1JK5TQA",
+		"type": "article-journal",
+		"title": "A note on two problems in connexion with graphs",
+		"container-title": "Numerische Mathematik",
+		"page": "269-271",
+		"volume": "1",
+		"DOI": "10.1007/BF01386390",
+		"author": [{ "family": "Dijkstra", "given": "E. W." }],
+		"issued": { "raw": "1959-12" }
+	},
+	{
+		"id": "ips_strategy_2020",
+		"type": "report",
+		"title": "Strategy for responsible peatland management",
+		"publisher": "International Peatland Society",
+		"author": [{ "literal": "International Peatland Society" }],
+		"issued": { "literal": "2020" }
+	}
+]

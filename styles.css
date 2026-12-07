@@ -1,0 +1,1002 @@
+.sci-graph-work-sheet .sci-graph-empty {
+	color: var(--text-muted);
+	text-align: center;
+	margin-top: 2em;
+}
+
+.sci-graph-work-sheet .sci-graph-muted,
+.sci-graph-work-sheet .sci-graph-source,
+.sci-graph-work-sheet .sci-graph-state {
+	color: var(--text-muted);
+	font-size: var(--font-smaller);
+}
+
+.sci-graph-work-sheet .sci-graph-metadata {
+	width: 100%;
+	font-size: var(--font-small);
+	border-collapse: collapse;
+}
+
+.sci-graph-work-sheet .sci-graph-metadata th {
+	text-align: left;
+	vertical-align: top;
+	font-weight: var(--font-medium);
+	color: var(--text-muted);
+	padding-right: 0.5em;
+}
+
+.sci-graph-work-sheet .sci-graph-metadata td {
+	vertical-align: top;
+	overflow-wrap: anywhere;
+}
+
+/* Values may break anywhere; a key never, and never goes letter by letter. */
+.sci-graph-work-sheet .sci-graph-metadata th {
+	width: 1%;
+	white-space: nowrap;
+	overflow-wrap: normal;
+}
+
+/*
+ * Sources go to the line between names ("Note, Crossref, OpenAlex"): the column is as narrow
+ * as its longest name, so the value keeps the room.
+ */
+.sci-graph-work-sheet .sci-graph-metadata .sci-graph-source {
+	padding-left: 0.5em;
+	width: 1%;
+	white-space: normal;
+	overflow-wrap: normal;
+	word-break: normal;
+}
+
+.sci-graph-work-sheet .sci-graph-other td {
+	color: var(--text-faint);
+}
+
+.sci-graph-work-sheet .sci-graph-suggested {
+	font-style: italic;
+}
+
+.sci-graph-work-sheet .sci-graph-list {
+	padding-left: 0;
+	list-style: none;
+	font-size: var(--font-small);
+}
+
+.sci-graph-work-sheet .sci-graph-entry {
+	margin-bottom: 0.3em;
+}
+
+.sci-graph-work-sheet .sci-graph-state {
+	margin-right: 0.5em;
+}
+
+.sci-graph-work-sheet .sci-graph-proposal {
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	padding: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.sci-graph-work-sheet .sci-graph-reference p {
+	font-size: var(--font-small);
+	margin-bottom: 0.3em;
+}
+
+.sci-graph-work-sheet .sci-graph-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-2-3);
+	margin-block: var(--size-4-2);
+}
+
+/* Obsidian gives buttons a fixed height and a single line: in a narrow sidebar they overlap. */
+.sci-graph-work-sheet .sci-graph-buttons button {
+	height: auto;
+	min-height: var(--input-height);
+	max-width: 100%;
+	white-space: normal;
+}
+
+.sci-graph-margin {
+	display: inline-flex;
+	vertical-align: middle;
+	margin-right: 0.3em;
+	cursor: pointer;
+	color: var(--text-faint);
+}
+
+.sci-graph-margin svg {
+	width: 0.9em;
+	height: 0.9em;
+}
+
+.sci-graph-margin-linked {
+	color: var(--text-accent);
+}
+
+.sci-graph-margin-ghost {
+	color: var(--text-muted);
+}
+
+.sci-graph-margin-proposed {
+	color: var(--text-warning);
+}
+
+.sci-graph-work-sheet .sci-graph-user-text {
+	font-size: var(--font-small);
+	white-space: pre-wrap;
+}
+
+.sci-graph-ghost-view {
+	padding: var(--size-4-6) var(--size-4-8);
+	max-width: var(--file-line-width);
+	margin: 0 auto;
+}
+
+.sci-graph-ghost-banner {
+	padding: var(--size-4-2) var(--size-4-3);
+	margin-bottom: var(--size-4-4);
+	border: 1px dashed var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.sci-graph-ghost-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
+	margin-top: var(--size-4-2);
+}
+
+.sci-graph-ghost-button {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-4-1);
+}
+
+.sci-graph-ghost-title {
+	opacity: 0.85;
+}
+
+.sci-graph-ghost-properties {
+	display: grid;
+	grid-template-columns: max-content 1fr max-content;
+	gap: var(--size-2-2) var(--size-4-3);
+	margin-bottom: var(--size-4-4);
+	font-size: var(--font-ui-small);
+}
+
+.sci-graph-ghost-key,
+.sci-graph-ghost-source {
+	color: var(--text-muted);
+	align-self: center;
+}
+
+.sci-graph-ghost-source {
+	font-size: var(--font-smaller);
+}
+
+.sci-graph-ghost-properties input {
+	width: 100%;
+}
+
+.sci-graph-ghost-abstract,
+.sci-graph-ghost-body {
+	width: 100%;
+	font-family: var(--font-text);
+	font-size: var(--font-text-size);
+	resize: vertical;
+}
+
+.sci-graph-ghost-abstract {
+	min-height: 8em;
+	margin-bottom: var(--size-4-4);
+}
+
+.sci-graph-ghost-body {
+	min-height: 40vh;
+}
+
+.sci-graph-ghost-status {
+	color: var(--text-muted);
+	margin-bottom: var(--size-4-2);
+}
+
+.sci-graph-preview {
+	width: 100%;
+	font-size: var(--font-ui-small);
+}
+
+.sci-graph-preview th {
+	text-align: left;
+	color: var(--text-muted);
+}
+
+.sci-graph-preview td {
+	vertical-align: top;
+	overflow-wrap: anywhere;
+}
+
+.sci-graph-pairs {
+	max-height: 60vh;
+	overflow-y: auto;
+}
+
+.sci-graph-pair {
+	padding: var(--size-2-3) 0;
+	border-bottom: 1px solid var(--background-modifier-border);
+	font-size: var(--font-ui-small);
+}
+
+.sci-graph-pair .sci-graph-muted {
+	color: var(--text-muted);
+	overflow-wrap: anywhere;
+}
+
+.sci-graph-review .sci-graph-episode {
+	border-bottom: 1px solid var(--background-modifier-border);
+	padding-block: var(--size-4-2);
+}
+
+.sci-graph-review .sci-graph-episode-name {
+	font-weight: var(--font-semibold);
+}
+
+.sci-graph-review .sci-graph-muted {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	overflow-wrap: anywhere;
+}
+
+.sci-graph-review .sci-graph-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-2-3);
+	margin-top: var(--size-2-3);
+}
+
+.sci-graph-pair .sci-graph-buttons {
+	display: flex;
+	gap: var(--size-2-3);
+	margin-top: var(--size-2-2);
+}
+
+.sci-graph-option {
+	display: block;
+	margin-bottom: var(--size-2-3);
+}
+
+/* The graph. As specific as Obsidian's `.workspace-leaf-content .view-content`, which otherwise wins and lets the view scroll; `clip`, not `hidden`: a hidden overflow can still be scrolled by the browser. */
+.workspace-leaf-content .view-content.sci-graph-view {
+	position: relative;
+	padding: 0;
+	overflow: clip;
+}
+
+.sci-graph-view canvas {
+	display: block;
+}
+
+/* The idle animation's pulses, over the graph. */
+.sci-graph-view canvas.sci-graph-idle-pulses {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+.sci-graph-view-status {
+	position: absolute;
+	left: var(--size-4-3);
+	bottom: var(--size-4-2);
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	pointer-events: none;
+}
+
+.sci-graph-view-hint {
+	position: absolute;
+	left: var(--size-4-2);
+	bottom: calc(var(--size-4-2) + 1.6em);
+	max-width: calc(100% - var(--size-4-4));
+	padding: var(--size-2-1) var(--size-4-2);
+	border-radius: var(--radius-s);
+	background-color: color-mix(in srgb, var(--background-primary) 85%, transparent);
+	font-size: var(--font-ui-small);
+	color: var(--text-normal);
+	pointer-events: none;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* The same colors as the links they count: outgoing (focused) and incoming, from the palette, else the theme. */
+.sci-graph-hint-cites {
+	color: var(--sci-graph-selected, var(--graph-node-focused, #7f6df2));
+}
+
+.sci-graph-hint-cited-by {
+	color: var(--sci-graph-citing, var(--color-orange, #e0913a));
+}
+
+.sci-graph-hint-keywords {
+	color: var(--text-muted);
+}
+
+/* A small spinner above the hint, shown by the view while a long computation or layout runs. */
+.sci-graph-view-busy {
+	position: absolute;
+	left: var(--size-4-3);
+	bottom: calc(var(--size-4-2) + 3.4em);
+	width: var(--size-4-4);
+	height: var(--size-4-4);
+	box-sizing: border-box;
+	border: 2px solid var(--background-modifier-border);
+	border-top-color: var(--text-muted);
+	border-radius: 50%;
+	animation: sci-graph-spin 0.9s linear infinite;
+	pointer-events: none;
+}
+
+.sci-graph-view-busy.is-hidden {
+	display: none;
+}
+
+@keyframes sci-graph-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* Reduced motion: a still dot, no spinning. */
+@media (prefers-reduced-motion: reduce) {
+	.sci-graph-view-busy {
+		animation: none;
+		border: none;
+		background-color: var(--text-muted);
+		transform: scale(0.5);
+	}
+}
+
+.sci-graph-view-search {
+	position: absolute;
+	top: var(--size-4-2);
+	left: var(--size-4-2);
+	width: min(280px, 40%);
+}
+
+.sci-graph-view-search input {
+	width: 100%;
+}
+
+/* The Map is behind on some works: one small button under the search, nothing louder. */
+.sci-graph-map-update {
+	position: absolute;
+	top: calc(var(--size-4-2) + 2.6em);
+	left: var(--size-4-2);
+	max-width: min(280px, 40%);
+	height: auto;
+	padding: var(--size-2-1) var(--size-4-2);
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	background-color: color-mix(in srgb, var(--background-primary) 85%, transparent);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: none;
+}
+
+.sci-graph-map-update:hover:not(:disabled) {
+	color: var(--text-normal);
+}
+
+.sci-graph-map-update:disabled {
+	cursor: progress;
+}
+
+.sci-graph-map-update.is-hidden {
+	display: none;
+}
+
+/* Today's budget holds works back: one discreet line, the same in every view. */
+.sci-graph-catalogue-banner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-2-2) var(--size-4-2);
+	margin: var(--size-4-2) 0;
+	padding: var(--size-2-2) var(--size-4-2);
+	border-radius: var(--radius-s);
+	background-color: color-mix(in srgb, var(--background-modifier-border) 40%, transparent);
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+}
+
+.sci-graph-catalogue-banner.is-hidden {
+	display: none;
+}
+
+.sci-graph-view-banner {
+	position: absolute;
+	bottom: calc(var(--size-4-2) + 3.4em);
+	left: var(--size-4-2);
+	max-width: calc(100% - var(--size-4-4));
+	margin: 0;
+	background-color: color-mix(in srgb, var(--background-primary) 85%, transparent);
+	z-index: 1;
+}
+
+.sci-graph-banner-button {
+	font-size: var(--font-ui-smaller);
+}
+
+.sci-graph-view-empty,
+.sci-graph-view-loading {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+	align-items: center;
+	justify-content: center;
+	color: var(--text-muted);
+	pointer-events: none;
+}
+
+.sci-graph-view-empty button {
+	pointer-events: auto;
+}
+
+.sci-graph-view-loading-card {
+	padding: var(--size-4-4) var(--size-4-6);
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	box-shadow: var(--shadow-s);
+}
+
+.sci-graph-view-empty.is-hidden,
+.sci-graph-view-loading.is-hidden,
+.sci-graph-view-hint.is-hidden {
+	display: none;
+}
+
+.sci-graph-side {
+	position: absolute;
+	top: var(--size-4-2);
+	right: var(--size-4-2);
+	height: calc(100% - var(--size-4-4));
+	display: flex;
+	flex-direction: row-reverse;
+	align-items: flex-start;
+	gap: var(--size-4-2);
+	pointer-events: none;
+}
+
+.sci-graph-side > * {
+	pointer-events: auto;
+}
+
+.sci-graph-toolbar {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-2-1);
+	padding: var(--size-2-1);
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	box-shadow: var(--shadow-s);
+}
+
+.sci-graph-toolbar .clickable-icon.is-active {
+	color: var(--text-accent);
+}
+
+/* Obsidian fits a drop-down's width to its text when it is inserted; the graph's panels are built closed, so it
+   measured 0 px and the choice could not be seen once the panel opened. */
+.sci-graph-view .setting-item-control select.dropdown {
+	width: auto;
+}
+
+/* The quick bar: visible works on a row, the style menu under the slider. Left of the open panel, never over it; it shrinks, then gives way, in a narrow pane. */
+.sci-graph-quick {
+	flex: 0 1 auto;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: var(--size-2-2);
+	padding: var(--size-2-1) var(--size-2-3);
+	background-color: color-mix(in srgb, var(--background-primary) 85%, transparent);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+}
+
+.sci-graph-quick-row {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-3);
+	min-width: 0;
+}
+
+/* The menu and the slider share one width, so the menu sits right under the slider. */
+.sci-graph-quick .dropdown {
+	flex: none;
+	width: 120px;
+	min-width: 0;
+	height: var(--input-height, 24px);
+	padding-block: 0;
+	padding-inline-start: var(--size-2-3);
+	font-size: var(--font-ui-small);
+	text-overflow: ellipsis;
+}
+
+.sci-graph-quick .is-hidden {
+	display: none;
+}
+
+.sci-graph-quick .clickable-icon {
+	flex: none;
+	color: var(--text-muted);
+}
+
+.sci-graph-quick .clickable-icon.is-active {
+	color: var(--interactive-accent);
+}
+
+.sci-graph-quick .slider {
+	flex: none;
+	width: 120px;
+	margin: 0;
+}
+
+.sci-graph-view {
+	container-type: inline-size;
+}
+
+@container (max-width: 600px) {
+	.sci-graph-quick .slider,
+	.sci-graph-quick .dropdown {
+		width: 70px;
+	}
+
+	/* The search gives the bar its room: the two never touch. */
+	.sci-graph-view-search {
+		width: 22%;
+	}
+
+	.sci-graph-side:has(.sci-graph-controls:not(.is-collapsed)) .sci-graph-quick {
+		display: none;
+	}
+}
+
+.sci-graph-controls {
+	flex: none;
+	width: 280px;
+	max-height: 100%;
+	overflow-y: auto;
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	box-shadow: var(--shadow-s);
+	padding: var(--size-4-1) var(--size-4-3);
+}
+
+.sci-graph-controls.is-collapsed {
+	display: none;
+}
+
+.sci-graph-controls .setting-item {
+	padding: var(--size-4-2) 0;
+}
+
+/* A setting with no effect in the style shown (Obsidian styles no `.is-hidden` of its own). */
+.sci-graph-controls .setting-item.is-hidden {
+	display: none;
+}
+
+.sci-graph-controls .setting-item.sci-graph-setting-stacked {
+	flex-wrap: wrap;
+	row-gap: var(--size-2-3);
+}
+
+.sci-graph-controls .setting-item.sci-graph-setting-stacked .setting-item-info,
+.sci-graph-controls .setting-item.sci-graph-setting-stacked .setting-item-control {
+	flex: 1 0 100%;
+	margin-inline-end: 0;
+	justify-content: flex-start;
+	flex-wrap: wrap;
+}
+
+/* A box of the graph's panel. Not `.sci-graph-source`: the sheet's source cells would stop being cells. */
+.sci-graph-controls .sci-graph-choice {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-1);
+	margin-inline-end: var(--size-4-2);
+	font-size: var(--font-ui-smaller);
+}
+
+.sci-graph-group .setting-item-info {
+	display: none;
+}
+
+.sci-graph-group .setting-item-control {
+	flex: 1;
+	justify-content: flex-start;
+}
+
+.sci-graph-group .setting-item-control input[type="text"] {
+	flex: 1;
+	min-width: 0;
+}
+
+.sci-graph-controls .sci-graph-groups .setting-item {
+	border-top: none;
+	padding: var(--size-2-2) 0;
+}
+
+.sci-graph-controls .sci-graph-palette summary {
+	cursor: pointer;
+	padding: var(--size-4-2) 0;
+	font-size: var(--font-ui-small);
+}
+
+.sci-graph-work-sheet .sci-graph-related-entry {
+	margin-bottom: 0.35em;
+}
+
+.sci-graph-work-sheet .sci-graph-related-title {
+	display: block;
+	color: var(--text-muted);
+	font-size: var(--font-smaller);
+	overflow-wrap: anywhere;
+}
+
+.sci-graph-work-sheet .sci-graph-related-more {
+	font-size: var(--font-smaller);
+}
+
+/* The corpus search (src/views/search/searchView.ts). */
+.sci-graph-search .sci-graph-search-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
+	margin-bottom: var(--size-4-2);
+}
+
+.sci-graph-search .sci-graph-search-input {
+	flex: 1 1 12em;
+	min-width: 0;
+}
+
+.sci-graph-search .sci-graph-search-status {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	margin-bottom: var(--size-4-3);
+}
+
+.sci-graph-search .sci-graph-search-muted {
+	color: var(--text-faint);
+}
+
+.sci-graph-search .sci-graph-search-warning {
+	color: var(--text-warning);
+	margin-top: var(--size-4-1);
+}
+
+.sci-graph-search .sci-graph-search-warning button {
+	margin-left: var(--size-4-2);
+}
+
+.sci-graph-search .sci-graph-search-work {
+	border-bottom: 1px solid var(--background-modifier-border);
+	padding-block: var(--size-4-2);
+}
+
+.sci-graph-search .sci-graph-search-work-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--size-4-1) var(--size-4-2);
+}
+
+.sci-graph-search .sci-graph-search-icon {
+	color: var(--text-faint);
+	align-self: center;
+	display: inline-flex;
+}
+
+.sci-graph-search .sci-graph-search-icon svg {
+	width: var(--icon-xs);
+	height: var(--icon-xs);
+}
+
+.sci-graph-search .sci-graph-search-label {
+	font-weight: var(--font-semibold);
+}
+
+.sci-graph-search .sci-graph-search-title {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	flex-basis: 100%;
+}
+
+.sci-graph-search .sci-graph-search-passage {
+	margin: var(--size-4-1) 0 0 var(--size-4-3);
+	padding: var(--size-4-1) var(--size-4-2);
+	border-radius: var(--radius-s);
+	cursor: pointer;
+}
+
+.sci-graph-search .sci-graph-search-passage:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+.sci-graph-search .sci-graph-search-section {
+	color: var(--text-accent);
+	font-size: var(--font-ui-smaller);
+}
+
+.sci-graph-search .sci-graph-search-snippet {
+	font-size: var(--font-ui-small);
+	line-height: var(--line-height-tight);
+}
+
+.sci-graph-search .sci-graph-search-snippet mark {
+	/* Obsidian's --text-highlight-bg is only defined inside a note's text: the theme's yellow, as it marks found words. */
+	background-color: rgba(var(--color-yellow-rgb), 0.35);
+	color: var(--text-normal);
+}
+
+.sci-graph-search .sci-graph-search-why {
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+}
+
+/* Extraction sheets: the values of an episode in the review, the work sheet's panel, and the section under a search result. */
+.sci-graph-review .sci-graph-values h5 {
+	margin-block: var(--size-4-2) var(--size-2-1);
+}
+
+.sci-graph-review .sci-graph-values-section {
+	color: var(--text-accent);
+	font-size: var(--font-ui-smaller);
+	margin-top: var(--size-4-1);
+}
+
+.sci-graph-review .sci-graph-value {
+	margin-top: var(--size-2-3);
+	padding: var(--size-2-3) var(--size-4-2);
+	border-left: 2px solid var(--background-modifier-border);
+}
+
+.sci-graph-review .sci-graph-value-established {
+	border-left-color: var(--color-green);
+}
+
+.sci-graph-review .sci-graph-value-rejected,
+.sci-graph-review .sci-graph-value-superseded {
+	opacity: 0.6;
+}
+
+.sci-graph-review .sci-graph-value-slot {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	margin-right: var(--size-2-3);
+}
+
+.sci-graph-review .sci-graph-value-quote {
+	margin-top: var(--size-2-1);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	cursor: pointer;
+	overflow-wrap: anywhere;
+}
+
+.sci-graph-review .sci-graph-value-quote mark,
+.sci-graph-work-sheet .sci-graph-extraction-quote mark {
+	/* Obsidian's --text-highlight-bg is only defined inside a note's text: the theme's yellow, as in the search. */
+	background-color: rgba(var(--color-yellow-rgb), 0.35);
+	color: var(--text-normal);
+}
+
+.sci-graph-review .sci-graph-value-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-2-3);
+	margin-top: var(--size-2-1);
+}
+
+.sci-graph-work-sheet .sci-graph-extraction-group {
+	font-weight: var(--font-semibold);
+	font-size: var(--font-small);
+	margin-top: var(--size-4-1);
+}
+
+.sci-graph-work-sheet .sci-graph-extraction-mark {
+	margin-left: var(--size-2-3);
+	font-size: var(--font-smaller);
+	color: var(--text-muted);
+}
+
+.sci-graph-work-sheet .sci-graph-extraction-established {
+	color: var(--color-green);
+}
+
+.sci-graph-work-sheet .sci-graph-extraction-has-quote {
+	cursor: pointer;
+	text-decoration: underline dotted var(--text-faint);
+}
+
+.sci-graph-work-sheet .sci-graph-extraction-quote {
+	margin: var(--size-2-1) 0 var(--size-2-3) var(--size-4-2);
+	padding-left: var(--size-4-2);
+	border-left: 2px solid var(--background-modifier-border);
+	color: var(--text-muted);
+	font-size: var(--font-smaller);
+}
+
+.sci-graph-search .sci-graph-search-sheet {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	font-style: italic;
+	margin-top: var(--size-2-1);
+}
+
+.sci-graph-search .sci-graph-search-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--size-2-3);
+}
+
+.sci-graph-search .sci-graph-search-section-button {
+	height: auto;
+	padding: 0 var(--size-4-2);
+	font-size: var(--font-ui-smaller);
+}
+
+/* The reading list floats at the left, below the search field and the Map's button; the status line stays under it. */
+.sci-graph-reading {
+	position: absolute;
+	top: calc(var(--size-4-2) + 4.8em);
+	left: var(--size-4-2);
+	width: min(320px, calc(100% - var(--size-4-4)));
+	max-height: calc(100% - var(--size-4-2) - 12.5em);
+	overflow-y: auto;
+	z-index: 2;
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	box-shadow: var(--shadow-s);
+	font-size: var(--font-ui-small);
+}
+
+.sci-graph-reading.is-hidden {
+	display: none;
+}
+
+.sci-graph-reading-head {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	padding: var(--size-4-2);
+	background-color: var(--background-primary);
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.sci-graph-reading-title,
+.sci-graph-reading-filters,
+.sci-graph-reading-foot {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-2);
+}
+
+.sci-graph-reading-title span {
+	flex: 1;
+	font-weight: var(--font-semibold);
+}
+
+.sci-graph-reading-filters {
+	margin-top: var(--size-2-3);
+}
+
+.sci-graph-reading-filters select {
+	flex: 1;
+	min-width: 0;
+}
+
+.sci-graph-reading-filters input {
+	width: 7em;
+}
+
+.sci-graph-reading .sci-graph-catalogue-banner {
+	margin: 0;
+	padding-inline: var(--size-4-2);
+}
+
+.sci-graph-reading .sci-graph-catalogue-banner:empty {
+	display: none;
+}
+
+.sci-graph-reading-note {
+	padding: var(--size-4-2);
+	color: var(--text-muted);
+}
+
+.sci-graph-reading > button {
+	margin: var(--size-4-2);
+}
+
+.sci-graph-reading-row {
+	display: flex;
+	gap: var(--size-4-2);
+	padding: var(--size-2-3) var(--size-4-2);
+	border-bottom: 1px solid var(--background-modifier-border);
+	cursor: var(--cursor);
+}
+
+.sci-graph-reading-row:hover,
+.sci-graph-reading-row:focus-visible {
+	background-color: var(--background-modifier-hover);
+}
+
+.sci-graph-reading-rank {
+	min-width: 1.6em;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.sci-graph-reading-text {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.sci-graph-reading-label {
+	font-weight: var(--font-semibold);
+}
+
+.sci-graph-reading-work {
+	color: var(--text-muted);
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+}
+
+.sci-graph-reading-foot {
+	flex-wrap: wrap;
+	justify-content: space-between;
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+}
+
+.sci-graph-reading-actions {
+	display: flex;
+	margin-left: auto;
+}
+
+
+/* Send and receive works */
+.sci-graph-send .sci-graph-pairs {
+	max-height: 30vh;
+}
+
+.sci-graph-send-row {
+	display: flex;
+	gap: var(--size-2-3);
+}
+
+.sci-graph-drop {
+	border: 2px dashed var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	padding: var(--size-4-6);
+	text-align: center;
+}

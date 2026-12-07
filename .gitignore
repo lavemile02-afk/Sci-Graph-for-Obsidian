@@ -1,0 +1,39 @@
+# vscode
+.vscode
+
+# Intellij
+*.iml
+.idea
+
+# npm
+node_modules
+
+# The compiled plugin: built, never committed
+main.js
+*.map
+
+# obsidian
+data.json
+
+# Exclude macOS Finder (System Explorer) View States
+.DS_Store
+
+# Tests and benchmarks compiled by their scripts
+.test-build
+.bench-build
+
+# A private copy of the owner's vault, for measures only: never committed
+/vault-copy/
+
+# APA samples exported from Zotero by the owner, and local configuration
+/data/apa-reference-samples/
+/data/local-config.json
+
+# Rust build output of the reference engine
+/engine/target/
+
+# Zotero samples and the reference engine's comparison, private to the owner (scripts/zotero-samples.mjs)
+/bench/references-private/
+
+# The owner's reference map (phase 0 prototype), kept locally only
+/bench/prototype/

@@ -186,6 +186,8 @@ export class GraphScene extends SceneWorks {
 		const isNote = new Set(this.nodes.filter((n) => n.data.depth === 0).map((n) => n.sprite));
 		this.nodesLayer.particleChildren.sort((a, b) => Number(isNote.has(a as Particle)) - Number(isNote.has(b as Particle)));
 		this.links = linksOf(graph.edges, byId);
+		// Other works, even when each is shown: the Map's strings are made again.
+		this.shownChanges++;
 		const fromSaved = restyled ? placeForStyle(this.nodes, saved) : placeNewWorks(this.nodes, saved, this.host.reducedMotion());
 		this.camera.remap(byId);
 		this.dragged = null;
@@ -336,11 +338,18 @@ export class GraphScene extends SceneWorks {
 		if (this.nodes.length === 0 || this.frames.paused || !this.container.isShown() || this.dragged || this.host.reducedMotion()) return;
 		this.setHovered(null);
 		this.idle.start(grace);
+		this.quietNames(this.idle.running);
 	}
 
 	/** A click on the graph: the view as before. */
 	stopIdle(): void {
 		this.idle.stop();
+		this.quietNames(false);
+	}
+
+	private quietNames(quiet: boolean): void {
+		this.map.quiet = quiet;
+		this.requestFrame();
 	}
 
 	/** A string on screen for a pulse: a bundled citation of the Map, a link elsewhere. */
@@ -441,6 +450,8 @@ export class GraphScene extends SceneWorks {
 		if (again) this.requestFrame();
 	}
 
+	private readonly visible = (node: SceneNode): boolean => node.wanted && !this.outOfTime(node);
+
 	private hiddenLink = (link: SceneLink): boolean => !link.source.wanted || !link.target.wanted || this.outOfTime(link.source) || this.outOfTime(link.target);
 
 	/** One frame's drawing. True if labels are still to be made. */
@@ -473,7 +484,7 @@ export class GraphScene extends SceneWorks {
 		}
 		const labelsWaiting = this.labels.draw(this.labelFrame(scale, focus, level, lerp));
 		this.map.setShown(mapStyle);
-		const namesWaiting = mapStyle && this.map.draw({ scale, worldX: this.world.x, worldY: this.world.y, screen, now, focus, level, extra: this.focus.extra, drawnRadius: this.radiusOf, citations: this.citationsOf, node: this.nodeOf, shown: this.shownChanges });
+		const namesWaiting = mapStyle && this.map.draw({ scale, worldX: this.world.x, worldY: this.world.y, screen, now, focus, level, extra: this.focus.extra, drawnRadius: this.radiusOf, citations: this.citationsOf, node: this.nodeOf, shown: `${this.shownChanges} ${this.yearLimit}`, visible: this.visible });
 		// The buffer is written only when a work changed, never for the camera alone.
 		if (painted) this.nodesLayer.update();
 		return labelsWaiting || namesWaiting;

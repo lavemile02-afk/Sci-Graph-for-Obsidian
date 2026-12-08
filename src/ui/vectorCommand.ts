@@ -1,4 +1,4 @@
-import { Notice, TFile } from 'obsidian';
+import { Notice, ProgressBarComponent, TFile } from 'obsidian';
 import embedWorkerCode from 'embed-worker:code';
 import minilmWorkerCode from 'minilm-worker:code';
 import { EMBED_MODEL, EmbedModel, MODELS, modelOfId, modelOfKey, onnxWorkerCount } from '../analysis/embedModel';
@@ -29,6 +29,7 @@ interface Slot {
 	files: ModelFiles;
 	runner: EmbedRunner | null;
 	service: VectorService | null;
+	download: Promise<boolean> | null;
 }
 
 /** The command "Compute the vectors of the works": the model (asked for, if absent), the service, the notices. */
@@ -41,7 +42,7 @@ export class VectorController {
 	constructor(private readonly plugin: SciGraphPlugin) {
 		const { manifest, app } = plugin;
 		const dir = manifest.dir ?? `${app.vault.configDir}/plugins/${manifest.id}`;
-		for (const model of MODELS) this.slots.set(model.key, { files: new ModelFiles(app, model, `${dir}/models/${model.name}`), runner: null, service: null });
+		for (const model of MODELS) this.slots.set(model.key, { files: new ModelFiles(app, model, `${dir}/models/${model.name}`), runner: null, service: null, download: null });
 	}
 
 	private slot(model: EmbedModel): Slot {
@@ -79,18 +80,35 @@ export class VectorController {
 		return key ? modelOfKey(key) : this.chosenModel();
 	}
 
-	/** Asks, then downloads; false when the user said no or the download failed. */
-	async downloadModel(model: EmbedModel = EMBED_MODEL): Promise<boolean> {
+	/** Asks, then downloads; false when the user said no or the download failed. A second call during one joins it. */
+	downloadModel(model: EmbedModel = EMBED_MODEL): Promise<boolean> {
+		const slot = this.slot(model);
+		slot.download ??= this.askAndDownload(model).finally(() => (slot.download = null));
+		return slot.download;
+	}
+
+	private async askAndDownload(model: EmbedModel): Promise<boolean> {
 		const files = this.files(model);
+		const { activity } = this.plugin;
+		const task = `model:${model.id}`;
 		if (!(await askToDownload(this.plugin.app, files))) return false;
-		const notice = new Notice('Downloading the model…', 0);
+		const notice = new Notice('', 0);
+		const text = notice.messageEl.createDiv({ text: 'Downloading the model…' });
+		const bar = new ProgressBarComponent(notice.messageEl);
 		try {
-			await files.download((text) => notice.setMessage(text));
+			await files.download((progress) => {
+				text.setText(progress.text);
+				bar.setValue(100 * (progress.share ?? 0));
+				activity.set(task, progress);
+			});
 			notice.hide();
+			// Before "downloaded" is said: those listening look for the files again.
+			activity.set(task, null);
 			new Notice(`The model ${model.name} is downloaded.`);
 			return true;
 		} catch (error) {
 			notice.hide();
+			activity.set(task, null);
 			console.error('Sci-Graph: could not download the model', error);
 			new Notice(`Could not download the model: ${error instanceof Error ? error.message : String(error)}`, 10000);
 			return false;
@@ -152,7 +170,9 @@ export class VectorController {
 				// A notice redrawn for every batch would cost more than the batch.
 				if (performance.now() - last < 250 && p.done < p.total) return;
 				last = performance.now();
-				shown.setMessage(p.phase === 'reading' ? `Reading the notes: ${p.done} of ${p.total}` : `Computing the vectors: ${p.done} of ${p.total} texts`);
+				const text = p.phase === 'reading' ? `Reading the notes: ${p.done} of ${p.total}` : `Computing the vectors: ${p.done} of ${p.total} texts`;
+				shown.setMessage(text);
+				this.plugin.activity.set('vectors', { text, share: p.total > 0 ? p.done / p.total : null });
 			};
 			const service = this.service(used);
 			const report = await service.run(show);
@@ -174,6 +194,7 @@ export class VectorController {
 			return null;
 		} finally {
 			this.busy = false;
+			this.plugin.activity.set('vectors', null);
 			// The multilingual model's workers hold a copy of it each: their memory goes back as soon as the run is over.
 			if (used?.kind === 'onnx') this.stop(this.slot(used));
 		}

@@ -463,6 +463,88 @@
 	display: none;
 }
 
+/* The steps to a first map, in the middle of the empty Map. */
+.sci-graph-view-guide {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	padding: var(--size-4-4);
+	overflow-y: auto;
+	pointer-events: none;
+}
+
+.sci-graph-view-guide.is-hidden,
+.sci-graph-guide-progress.is-hidden,
+.sci-graph-hidden {
+	display: none;
+}
+
+.sci-graph-guide-card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-4);
+	width: min(36em, 100%);
+	margin: auto;
+	padding: var(--size-4-6);
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	box-shadow: var(--shadow-s);
+	pointer-events: auto;
+}
+
+.sci-graph-guide-heading {
+	font-size: var(--font-ui-large);
+	font-weight: var(--font-semibold);
+}
+
+.sci-graph-guide-step {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--size-4-3);
+}
+
+.sci-graph-guide-mark {
+	flex: none;
+	width: 1.8em;
+	height: 1.8em;
+	line-height: 1.8em;
+	text-align: center;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 50%;
+}
+
+.sci-graph-guide-step.is-done .sci-graph-guide-mark {
+	color: var(--text-on-accent);
+	background-color: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+}
+
+.sci-graph-guide-body {
+	flex: 1;
+	min-width: 0;
+}
+
+.sci-graph-guide-title {
+	font-weight: var(--font-semibold);
+}
+
+.sci-graph-guide-desc,
+.sci-graph-guide-progress {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.sci-graph-guide-progress {
+	margin-top: var(--size-4-2);
+}
+
+.sci-graph-setting-revealed {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: var(--size-2-2);
+	border-radius: var(--radius-s);
+}
+
 .sci-graph-side {
 	position: absolute;
 	top: var(--size-4-2);

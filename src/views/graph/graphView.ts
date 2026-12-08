@@ -97,7 +97,8 @@ export class GraphView extends GraphLookView implements PanelHost, SceneHost {
 		const el = this.contentEl;
 		el.empty();
 		el.addClass('sci-graph-view');
-		this.overlays = new Overlays(el);
+		this.overlays = new Overlays(el, this.host.guide);
+		this.register(this.host.guide.listen(() => void this.overlays?.guide.update()));
 		this.updateButton = new MapUpdateButton(el, this.host, () => this.isMap() && !!this.map.data);
 		this.busy.mount(el);
 		this.showBudget();
@@ -334,7 +335,8 @@ export class GraphView extends GraphLookView implements PanelHost, SceneHost {
 	}
 
 	private describe(): void {
-		this.summary = summaryOf(this.scene.nodes, this.scene.links) + (this.isMap() ? this.map.status() : '');
+		// Without a map nothing is drawn, and a count of what is shown would say "0 literature notes" beside the guide.
+		this.summary = this.isMap() && !this.map.data ? '' : summaryOf(this.scene.nodes, this.scene.links) + (this.isMap() ? this.map.status() : '');
 		this.overlays?.status.setText(this.summary);
 		// Works that arrived since the colours were set get theirs.
 		if (this.arrivals.length === 0 && this.colorBy() !== 'groups') this.applyColors();

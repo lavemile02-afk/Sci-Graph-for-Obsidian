@@ -134,6 +134,7 @@ export class MapController {
 			return null;
 		}
 		this.busy = true;
+		plugin.activity.set('map', { text: 'Preparing…', share: null });
 		let notice: Notice | null = null;
 		try {
 			const model = plugin.vectors.chosenModel();
@@ -145,7 +146,9 @@ export class MapController {
 			const report = await this.services().recompute(model.key, (stage, share) => {
 				if (performance.now() - last < 250) return;
 				last = performance.now();
-				shown.setMessage(`Computing the map: ${stage.toLowerCase()}${share > 0 ? ` (${Math.round(share * 100)} %)` : ''}`);
+				const text = `Computing the map: ${stage.toLowerCase()}${share > 0 ? ` (${Math.round(share * 100)} %)` : ''}`;
+				shown.setMessage(text);
+				plugin.activity.set('map', { text, share: share > 0 ? share : null });
 			});
 			notice.hide();
 			if (!report) return null;
@@ -161,6 +164,7 @@ export class MapController {
 			return null;
 		} finally {
 			this.busy = false;
+			plugin.activity.set('map', null);
 		}
 	}
 

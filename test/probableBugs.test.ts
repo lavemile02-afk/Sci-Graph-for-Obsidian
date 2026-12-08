@@ -64,7 +64,7 @@ test('the strings of the hovered work are drawn again when the works shown chang
 	let asked = 0;
 	layer.setData({ index: new Map([['a', 0]]), xy: new Float32Array(2), levels: [], ids: ['a'] } as unknown as MapData, { box: { x: 0, y: 0, size: 1 }, offsets: new Uint32Array(1), points: new Float32Array(0) }, mapFrameOf(new Float32Array([0, 0, 1, 1])));
 	layer.setTheme({ background: { color: 0 }, text: { color: 0, alpha: 1 }, focused: { color: 0, alpha: 1 }, incoming: { color: 0, alpha: 1 } } as unknown as Parameters<MapLayer['setTheme']>[0]);
-	const frame = (shown: number) => ({ scale: 1, worldX: 0, worldY: 0, screen: { width: 100, height: 100 }, now: 0, focus: node, level: 1, extra: null, shown, drawnRadius: () => 1, citations: () => (asked++, { out: [], inward: [] }) }) as unknown as MapLayerFrame;
+	const frame = (shown: number) => ({ scale: 1, worldX: 0, worldY: 0, screen: { width: 100, height: 100 }, now: 0, focus: node, level: 1, extra: null, shown: String(shown), node: () => undefined, visible: () => true, drawnRadius: () => 1, citations: () => (asked++, { out: [], inward: [] }) }) as unknown as MapLayerFrame;
 	layer.draw(frame(1));
 	layer.draw(frame(1));
 	assert.equal(asked, 1, 'nothing changed: not made again');

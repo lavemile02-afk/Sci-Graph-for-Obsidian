@@ -8,6 +8,7 @@ import type { GraphData } from './graphData';
 import { defaultFilters, GraphFilters, Side, SIDES } from './graphModel';
 import type { IdleSettings } from './idle';
 import type { ReadingHost } from './readingPanel';
+import type { GuideHost } from './startGuide';
 import { DEFAULT_LABEL_SLIDER } from './labels';
 import { defaultPalette, paletteFrom, PaletteState } from './palette';
 
@@ -71,6 +72,7 @@ export interface GraphHost extends CatalogueBannerHost {
 	/** The graph and the order of its works for these filters, built again only when the corpus changed. */
 	graphData(filters: GraphFilters): Promise<GraphData>;
 	reading: ReadingHost;
+	guide: GuideHost;
 	language(): string;
 	/** Whether the corpus has been read. */
 	ready(): boolean;

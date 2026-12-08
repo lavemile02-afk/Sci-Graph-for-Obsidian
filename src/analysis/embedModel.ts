@@ -101,6 +101,32 @@ const ONNX_WORKER_GB = 0.75;
 export const onnxWorkerCount = (cores: number, memoryGB: number): number =>
 	Math.max(1, Math.min(4, Math.floor(cores / 2), Math.floor((memoryGB / 4) / ONNX_WORKER_GB)));
 
+/** The pieces a file is asked in, so that a download can say how far it is: `requestUrl` tells nothing before the end. */
+export const PIECE_BYTES = 2 * 1024 * 1024;
+
+export interface Piece {
+	status: number;
+	bytes: ArrayBuffer;
+}
+
+/** The bytes of a file, asked piece by piece with the HTTP header `Range`; `onBytes` says how many are there. */
+export async function downloadInPieces(file: ModelFile, get: (range: string) => Promise<Piece>, onBytes: (got: number) => void): Promise<ArrayBuffer> {
+	const out = new Uint8Array(file.bytes);
+	for (let at = 0; at < file.bytes; at += PIECE_BYTES) {
+		const end = Math.min(at + PIECE_BYTES, file.bytes) - 1;
+		const { status, bytes } = await get(`bytes=${at}-${end}`);
+		// A server that ignores the range answers with the whole file.
+		if (status === 200) {
+			onBytes(bytes.byteLength);
+			return bytes;
+		}
+		if (status !== 206 || bytes.byteLength !== end - at + 1) throw new Error(`${new URL(file.url).host} answered ${status} with ${bytes.byteLength} bytes for ${file.name}.`);
+		out.set(new Uint8Array(bytes), at);
+		onBytes(end + 1);
+	}
+	return out.buffer;
+}
+
 /** Whether downloaded bytes are the file that was pinned: same size and same digest. */
 export function fitsFile(file: ModelFile, bytes: number, sha256Hex: string): boolean {
 	return bytes === file.bytes && sha256Hex === file.sha256;

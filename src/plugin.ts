@@ -1,4 +1,5 @@
 import { App, FileView, getFrontMatterInfo, Notice, parseYaml, Plugin, TAbstractFile, TFile, TFolder, WorkspaceLeaf, WorkspaceParent } from 'obsidian';
+import { Activity } from './core/activity';
 import { breather } from './core/cooperative';
 import { storedWork } from './core/ghosts';
 import { GraphIndex } from './core/graphIndex';
@@ -66,6 +67,9 @@ export default class SciGraphPlugin extends Plugin {
 	menu!: WorkMenu;
 	vectors!: VectorController;
 	map!: MapController;
+	/** The downloads and computations under way. */
+	readonly activity = new Activity();
+	private settingTab!: SciGraphSettingTab;
 	search!: SearchController;
 	sheets!: SheetsController;
 	/** What the statements in memory were read with: a change means reading them again. */
@@ -160,7 +164,8 @@ export default class SciGraphPlugin extends Plugin {
 		this.map = new MapController(this);
 		this.search = new SearchController(this);
 		this.sheets = new SheetsController(this);
-		this.addSettingTab(new SciGraphSettingTab(this.app, this));
+		this.settingTab = new SciGraphSettingTab(this.app, this);
+		this.addSettingTab(this.settingTab);
 		this.registerView(WORK_SHEET_VIEW, (leaf: WorkspaceLeaf) => new WorkSheetView(leaf, sheetHost(this)));
 		this.registerView(GHOST_VIEW, (leaf: WorkspaceLeaf) => new GhostView(leaf, ghostHost(this)));
 		this.registerView(GRAPH_VIEW, (leaf: WorkspaceLeaf) => new GraphView(leaf, graphHost(this)));
@@ -182,11 +187,6 @@ export default class SciGraphPlugin extends Plugin {
 				new WelcomeModal(this).open();
 			});
 		}
-	}
-
-	/** Waits until a setting just typed is applied and the notes are read: what the guide's buttons act on. */
-	async settle(): Promise<void> {
-		while (this.settingsTimer !== null || this.loading) await new Promise((resolve) => window.setTimeout(resolve, 100));
 	}
 
 	/** Opens a work: its note, or its ghost view. Also what the in-Obsidian checks call. */
@@ -222,6 +222,8 @@ export default class SciGraphPlugin extends Plugin {
 	onSettingsChanged(): void {
 		if (this.settings.referenceStyle.trim() === this.styleInUse) renderSheets(this.app);
 		for (const view of graphViews(this.app)) view.pointsChanged();
+		// The model of the map may be another one: the guide to a first map says which.
+		this.activity.changed();
 		this.sheets.settingsChanged();
 		this.afterSettling();
 	}
@@ -298,6 +300,12 @@ export default class SciGraphPlugin extends Plugin {
 		const { setting } = this.app as App & { setting: { open(): void; openTabById(id: string): void } };
 		setting.open();
 		setting.openTabById(this.manifest.id);
+	}
+
+	/** The settings, at the row that downloads the model of the map. */
+	openModelSettings(): void {
+		this.settingTab.revealModel = true;
+		this.openSettings();
 	}
 
 	private async start(): Promise<void> {

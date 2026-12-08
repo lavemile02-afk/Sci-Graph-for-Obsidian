@@ -33,8 +33,6 @@ interface Smoothed {
 /** The strings last read and smoothed (a second of work on a laptop), for the next graph opened on the same map. */
 let smoothed: Smoothed | null = null;
 
-export const NO_MAP = 'No map yet: run Compute the vectors, then Recompute the map.';
-
 /**
  * The map the Map style reads (it never computes one: "Recompute the map" writes it): the files of `map/` and
  * `cache/bundles.bin`, read again only when one of them changed, the works' places in the view's units, and the

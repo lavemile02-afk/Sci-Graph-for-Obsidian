@@ -401,7 +401,7 @@ main: try {
 	await run(`app.commands.executeCommandById('sci-graph:show-guide')`);
 	await sleep(500);
 	const guide = await run(`(() => { const m = [...document.querySelectorAll('.modal')].find((x) => x.innerText.includes('Welcome to Sci-Graph')); const text = m?.innerText ?? ''; [...(m?.querySelectorAll('button') ?? [])].find((b) => b.textContent === 'Close')?.click(); return text; })()`);
-	check('the command shows the getting-started guide', guide.includes('Literature notes') && guide.includes('Build the map'), guide.slice(0, 60));
+	check('the command shows the getting-started guide', guide.includes('Open the work graph') && guide.includes('online catalogues'), guide.slice(0, 60));
 
 	await run(`app.commands.executeCommandById('sci-graph:open-work-sheet')`);
 	await sleep(500);

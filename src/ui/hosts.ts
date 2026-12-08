@@ -9,6 +9,7 @@ import type { SearchViewHost } from '../views/search/searchView';
 import { ClosenessSource } from './closenessSource';
 import { buildSummary } from './searchCommand';
 import { readingHost } from './readingActions';
+import { guideHost } from './guideActions';
 import { entryMenu } from './entryActions';
 import { graphViews, LINK_PLACE, openWork, placeOf, renderSheets, sheets } from './navigation';
 
@@ -85,6 +86,7 @@ export function graphHost(plugin: SciGraphPlugin): GraphHost {
 	return {
 		...banner(plugin),
 		reading: readingHost(plugin),
+		guide: guideHost(plugin),
 		workMenu: (id, event) => {
 			const work = plugin.index.resolve(id);
 			if (work) plugin.menu.show(work, event);

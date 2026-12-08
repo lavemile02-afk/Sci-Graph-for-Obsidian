@@ -3,6 +3,8 @@
  * work rows, the citing work first. Pure.
  */
 
+import type { Bundles } from './edgeBundles';
+
 export const STRINGS = {
 	/** Links bundled and kept in `cache/bundles.bin`, in their order of priority. */
 	pool: 56000,
@@ -87,6 +89,60 @@ export function stringOrder(count: number, note: (row: number) => boolean, graph
 		seen.add(key);
 		out.push(a, b);
 	}
+	return Uint32Array.from(out);
+}
+
+/** The works each bundled line joins. The file of the lines does not say, but a line ends exactly on its works' places. */
+export interface LineEnds {
+	/** The place of each work, by row. */
+	placeOfRow: Uint32Array;
+	/** The places of each line's two ends; -1 where no work is. */
+	ends: Int32Array;
+	places: number;
+}
+
+/** The cells the places are compared in: those the lines are stored with (`encodeBundles`). */
+const CELLS = 65535;
+
+export function lineEnds({ box, offsets, points }: Bundles, xy: Float32Array): LineEnds {
+	const cell = (v: number, origin: number): number => Math.round(((v - origin) / box.size) * CELLS);
+	const key = (x: number, y: number): number => x * (CELLS + 1) + y;
+	const places = new Map<number, number>();
+	const placeOfRow = new Uint32Array(xy.length / 2);
+	for (let row = 0; row < placeOfRow.length; row++) {
+		const k = key(cell(xy[2 * row] ?? 0, box.x), cell(xy[2 * row + 1] ?? 0, box.y));
+		let place = places.get(k);
+		if (place === undefined) places.set(k, (place = places.size));
+		placeOfRow[row] = place;
+	}
+	const placeAt = (point: number): number => {
+		const x = cell(points[2 * point] ?? 0, box.x);
+		const y = cell(points[2 * point + 1] ?? 0, box.y);
+		const exact = places.get(key(x, y));
+		if (exact !== undefined) return exact;
+		// Rounding may have moved an end into the next cell.
+		for (const dx of [-1, 0, 1]) {
+			for (const dy of [-1, 0, 1]) {
+				const near = places.get(key(x + dx, y + dy));
+				if (near !== undefined) return near;
+			}
+		}
+		return -1;
+	};
+	const ends = new Int32Array(2 * (offsets.length - 1));
+	for (let line = 0; line + 1 < offsets.length; line++) {
+		ends[2 * line] = placeAt(offsets[line] ?? 0);
+		ends[2 * line + 1] = placeAt((offsets[line + 1] ?? 0) - 1);
+	}
+	return { placeOfRow, ends, places: places.size };
+}
+
+/** The lines whose two ends are shown, in their order of priority. */
+export function linesShown({ placeOfRow, ends, places }: LineEnds, shown: (row: number) => boolean): Uint32Array {
+	const visible = new Uint8Array(places);
+	for (let row = 0; row < placeOfRow.length; row++) if (shown(row)) visible[placeOfRow[row] as number] = 1;
+	const out: number[] = [];
+	for (let line = 0; 2 * line < ends.length; line++) if (visible[ends[2 * line] as number] === 1 && visible[ends[2 * line + 1] as number] === 1) out.push(line);
 	return Uint32Array.from(out);
 }
 

@@ -1,7 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { BundleField, type Bundles } from '../../analysis/edgeBundles';
 import type { MapData } from '../../analysis/mapFiles';
-import { linkRows, LinkRows, stepAlpha, STRINGS } from '../../analysis/mapStrings';
+import { lineEnds, LineEnds, linesShown, linkRows, LinkRows, stepAlpha, STRINGS } from '../../analysis/mapStrings';
 import { breather } from '../../core/cooperative';
 import { mixColor } from './colors';
 import { MapClouds } from './mapClouds';
@@ -22,8 +22,15 @@ const BUNDLE_DIM = 0.8;
 const MAX_STRINGS = 5000;
 /** The camera still for this long (ms), the strings of the works on screen are made. */
 const NEAR_REST = 150;
+/** The works shown still for this long (ms), the bundles are built again: a slider moves them many times a second. */
+const POOL_REST = 150;
 /** The work hovered during a selection has its strings paler. */
 const EXTRA_STRINGS_ALPHA = 0.5;
+/** What is left of the names' strength while the idle animation plays (owner: almost invisible, so that it stands out). */
+const QUIET_NAMES = 0.12;
+/** The names step back slowly, and are back almost at once after the click (ms). */
+const QUIET_IN = 1200;
+const QUIET_OUT = 250;
 /** A ring is this many pixels outside its point. */
 const RING_GAP = 3;
 /** Neighbours ringed at most: a work cited hundreds of times would cost a frame. */
@@ -42,8 +49,9 @@ export interface MapLayerFrame {
 	focus: SceneNode | null;
 	level: number;
 	extra: SceneNode | null;
-	/** Goes up when the works shown change: a string only goes to a work shown. */
-	shown: number;
+	/** Changes when the works shown do: a string only goes to a work shown. */
+	shown: string;
+	visible(node: SceneNode): boolean;
 	drawnRadius(node: SceneNode): number;
 	/** The works a work cites and the works citing it. */
 	citations(node: SceneNode): { out: readonly SceneNode[]; inward: readonly SceneNode[] };
@@ -95,10 +103,11 @@ function worldLine(f: MapFrame, { offsets, points }: Bundles, k: number): number
 	return line;
 }
 
-/** Adds bundled lines to a Graphics' path, in the view's units; the caller strokes them. */
-function addLines(g: Graphics, f: MapFrame, bundles: Bundles): void {
-	for (let k = 0; k + 1 < bundles.offsets.length; k++) {
-		const line = worldLine(f, bundles, k);
+/** Adds bundled lines (all, or those of `which`) to a Graphics' path, in the view's units; the caller strokes them. */
+function addLines(g: Graphics, f: MapFrame, bundles: Bundles, which?: Uint32Array): void {
+	const count = which?.length ?? bundles.offsets.length - 1;
+	for (let i = 0; i < count; i++) {
+		const line = worldLine(f, bundles, which?.[i] ?? i);
 		// One polygon per line, open: a path of many `lineTo` costs an object per point.
 		if (line.length >= 4) g.poly(line, false);
 	}
@@ -116,6 +125,14 @@ export class MapLayer {
 	readonly bundles = new Container();
 	/** The steps of the pool, then `near`. */
 	private steps: Graphics[] = [];
+	/** The bundled lines drawn, those between works shown; null before they are first built. */
+	private lines: Uint32Array | null = null;
+	private ends: LineEnds | null = null;
+	/** The works shown the bundles were built for, and those awaited. */
+	private poolOf = '';
+	private asked = { shown: '', since: 0 };
+	/** The works shown the names were last told of. */
+	private namesOf = '';
 	private readonly near = new Graphics();
 	private nearKey = '';
 	private camera = { key: '', since: 0 };
@@ -130,6 +147,11 @@ export class MapLayer {
 	readonly extraStrings = new Graphics();
 	readonly rings = new Graphics();
 	readonly names = new MapNames();
+	/** Set while the idle animation plays. */
+	quiet = false;
+	/** How far the names have stepped back, 0 to 1, and when that last moved (0: at rest). */
+	private quietness = 0;
+	private quietAt = 0;
 	frame: MapFrame | null = null;
 	/** How much of what is drawn from the places shows: 0 while the works glide to a new map, back to 1 after. */
 	settled = 1;
@@ -157,13 +179,14 @@ export class MapLayer {
 	setData(data: MapData | null, bundles: Bundles | null, frame: MapFrame | null): void {
 		this.frame = data ? frame : null;
 		this.data = data;
+		this.namesOf = '';
 		this.source = bundles;
 		this.field = null;
 		this.links = null;
 		this.stringKey = '';
 		this.levels = data?.levels.length ?? 0;
 		this.fit.width = 0;
-		this.drawBundles(bundles);
+		this.dropBundles();
 		const f = this.frame;
 		if (data && f) this.names.setRegions(data.levels.map((l) => [...l.regions.values()]), (r) => ({ x: worldX(f, r.x), y: worldY(f, r.y) }));
 		else this.names.clear();
@@ -175,7 +198,7 @@ export class MapLayer {
 		this.source = bundles;
 		this.field = null;
 		this.stringKey = '';
-		this.drawBundles(bundles);
+		this.dropBundles();
 	}
 
 	/** Where the links come from, for the map on show; `redraw` once they are read. */
@@ -215,19 +238,61 @@ export class MapLayer {
 		return { out: works(links?.out.get(row ?? -1)), inward: works(links?.inward.get(row ?? -1)) };
 	}
 
-	private drawBundles(bundles: Bundles | null): void {
+	/** The bundles of another map: built again at the next frame. */
+	private dropBundles(): void {
 		for (const g of this.steps) g.destroy();
 		this.steps = [];
+		this.lines = this.ends = null;
+		this.poolOf = '';
 		this.near.clear();
 		this.nearKey = '';
-		const f = this.frame;
-		if (!bundles || !f) return;
-		const lines = bundles.offsets.length - 1;
+	}
+
+	/** Builds the bundles between the works shown, once those have settled. True while that is awaited. */
+	private syncBundles(f: MapLayerFrame): boolean {
+		const { source, frame, data } = this;
+		if (!source || !frame || !data || f.shown === this.poolOf) return false;
+		if (this.lines) {
+			if (this.asked.shown !== f.shown) this.asked = { shown: f.shown, since: f.now };
+			if (f.now - this.asked.since < POOL_REST) return true;
+		}
+		this.poolOf = f.shown;
+		const visible = (row: number): boolean => {
+			const node = f.node(data.ids[row] ?? '');
+			return node !== undefined && f.visible(node);
+		};
+		const total = source.offsets.length - 1;
+		// Nothing hidden (the usual case): the ends need not be looked for.
+		const lines = data.ids.every((_, row) => visible(row)) ? Uint32Array.from({ length: total }, (_, k) => k) : linesShown((this.ends ??= lineEnds(source, data.xy)), visible);
+		if (this.lines?.length === lines.length && this.lines.every((line, k) => lines[k] === line)) return false;
+		this.drawBundles(source, frame, lines);
+		return false;
+	}
+
+	/** Tells the names which regions still have a work shown. */
+	private syncNames(f: MapLayerFrame): void {
+		const { data } = this;
+		if (!data || f.shown === this.namesOf) return;
+		this.namesOf = f.shown;
+		const live = data.levels.map(() => new Set<number>());
+		data.ids.forEach((id, row) => {
+			const node = f.node(id);
+			if (node && f.visible(node)) data.levels.forEach((level, k) => live[k]?.add(level.labels[row] ?? -1));
+		});
+		this.names.setLive(live);
+	}
+
+	/** One Graphics per step of zoom, with the most important of the lines first. */
+	private drawBundles(bundles: Bundles, f: MapFrame, lines: Uint32Array): void {
+		for (const g of this.steps) g.destroy();
+		this.steps = [];
+		this.lines = lines;
+		this.nearKey = '';
 		let from = 0;
 		for (const [, count] of this.table.shown) {
-			const to = Math.min(lines, count);
+			const to = Math.min(lines.length, count);
 			const g = new Graphics();
-			addLines(g, f, { ...bundles, offsets: bundles.offsets.subarray(from, to + 1) });
+			addLines(g, f, bundles, lines.subarray(from, to));
 			// One pixel wide at every zoom, so the lines never need to be built again for the camera.
 			g.stroke({ width: 1, pixelLine: true, color: 0xffffff, alpha: 1 });
 			this.steps.push(g);
@@ -239,10 +304,11 @@ export class MapLayer {
 
 	/** One of the bundled citations showing at this zoom (`r` from 0 to 1), in the view's units; none without bundles. */
 	stringAt(r: number): number[] | null {
-		const { source, frame } = this;
-		if (!source || !frame) return null;
+		const { source, frame, lines } = this;
+		if (!source || !frame || !lines) return null;
 		const showing = this.steps.reduce((count, g, k) => (g.visible ? (this.table.shown[k]?.[1] ?? count) : count), 0);
-		return worldLine(frame, source, Math.floor(r * Math.min(showing, source.offsets.length - 1)));
+		const line = lines[Math.floor(r * Math.min(showing, lines.length))];
+		return line === undefined ? null : worldLine(frame, source, line);
 	}
 
 	/** The share of the strings each step of zoom brings. */
@@ -282,7 +348,10 @@ export class MapLayer {
 			const y = worldY(frame, xy[2 * row + 1] ?? 0);
 			return x >= left && x <= right && y >= top && y <= bottom;
 		};
-		const wanted = (row: number): boolean => f.node(ids[row] ?? '')?.wanted === true;
+		const wanted = (row: number): boolean => {
+			const node = f.node(ids[row] ?? '');
+			return node !== undefined && f.visible(node);
+		};
 		const ends: number[] = [];
 		const { order } = links;
 		for (let i = 2 * (source.offsets.length - 1); i + 1 < order.length && ends.length < 4 * near; i += 2) {
@@ -361,21 +430,36 @@ export class MapLayer {
 		const { settled } = this;
 		this.strings.alpha = f.level * settled;
 		this.extraStrings.alpha = EXTRA_STRINGS_ALPHA * settled;
-		this.rings.alpha = this.names.layer.alpha = settled;
+		this.rings.alpha = settled;
+		const quietening = this.stepQuiet(f.now);
+		this.names.layer.alpha = settled * (1 - (1 - QUIET_NAMES) * this.quietness);
 		this.clouds.show(f.scale / fit, BUNDLE_DIM * f.level);
 		this.clouds.layer.alpha *= settled;
-		this.showSteps(f.scale / fit);
 		// While the works glide nothing is made from their places; the rings are made again once they are there.
 		if (settled === 0) {
 			this.near.visible = false;
 			this.ringKey = '';
 			return false;
 		}
+		const bundlesAwaited = this.syncBundles(f);
+		this.showSteps(f.scale / fit);
 		const nearAwaited = this.drawNear(f, f.scale / fit);
 		this.drawStrings(f);
 		this.drawRings(f);
+		this.syncNames(f);
 		const namesAwaited = this.names.draw({ scale: f.scale, worldX: f.worldX, worldY: f.worldY, screen: f.screen, now: f.now, alpha: (level) => nameAlpha(level, this.levels, f.scale, fit, fade) });
-		return nearAwaited || namesAwaited;
+		return quietening || bundlesAwaited || nearAwaited || namesAwaited;
+	}
+
+	/** Moves the names toward where `quiet` wants them. True while they are on their way. */
+	private stepQuiet(now: number): boolean {
+		const goal = this.quiet ? 1 : 0;
+		if (this.quietness !== goal) {
+			const step = this.quietAt ? (now - this.quietAt) / (this.quiet ? QUIET_IN : QUIET_OUT) : 0;
+			this.quietness = this.quiet ? Math.min(1, this.quietness + step) : Math.max(0, this.quietness - step);
+		}
+		this.quietAt = this.quietness === goal ? 0 : now;
+		return this.quietness !== goal;
 	}
 
 	/** The strings of the work standing out, and of the one hovered during a selection; made again only when one of them changes. */
@@ -408,7 +492,7 @@ export class MapLayer {
 			const ends: number[] = [];
 			for (const other of others) {
 				const at = data.index.get(other.data.id);
-				if (!other.wanted || at === undefined || ends.length >= 4 * MAX_STRINGS) continue;
+				if (!f.visible(other) || at === undefined || ends.length >= 4 * MAX_STRINGS) continue;
 				ends.push(data.xy[2 * row] ?? 0, data.xy[2 * row + 1] ?? 0, data.xy[2 * at] ?? 0, data.xy[2 * at + 1] ?? 0);
 			}
 			addLines(g, frame, field.route(Float32Array.from(ends)));

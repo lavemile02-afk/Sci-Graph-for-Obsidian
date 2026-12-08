@@ -1,5 +1,6 @@
 import { App, Modal, requestUrl } from 'obsidian';
-import { EmbedModel, fitsFile, hostsOf, megabytesOf } from '../analysis/embedModel';
+import { downloadInPieces, EmbedModel, fitsFile, hostsOf, megabytesOf } from '../analysis/embedModel';
+import type { Progress } from '../core/activity';
 import { writeFileAtomic } from '../core/atomicFile';
 import type { FileSystem } from '../core/store';
 import type { ModelBytes } from '../workers/embedProtocol';
@@ -30,13 +31,23 @@ export class ModelFiles {
 	}
 
 	/** Downloads and checks every file, and keeps them only if all are the pinned ones; thrown on any mismatch. */
-	async download(onStep: (text: string) => void): Promise<void> {
+	async download(onProgress: (progress: Progress) => void): Promise<void> {
 		const got: { name: string; bytes: ArrayBuffer }[] = [];
+		const total = this.model.files.reduce((n, file) => n + file.bytes, 0);
+		let before = 0;
 		for (const file of this.model.files) {
-			onStep(`Downloading ${file.name} (${Math.round(file.bytes / 1e6)} MB)…`);
-			const response = await requestUrl({ url: file.url, method: 'GET' });
-			if (response.status !== 200) throw new Error(`${new URL(file.url).host} answered ${response.status} for ${file.name}.`);
-			const bytes = response.arrayBuffer;
+			const say = (inFile: number): void => onProgress({ text: `Downloading the model: ${Math.round((before + inFile) / 1e6)} of ${Math.round(total / 1e6)} MB`, share: (before + inFile) / total });
+			say(0);
+			const bytes = await downloadInPieces(
+				file,
+				async (range) => {
+					const response = await requestUrl({ url: file.url, method: 'GET', headers: { Range: range }, throw: false });
+					if (response.status >= 400) throw new Error(`${new URL(file.url).host} answered ${response.status} for ${file.name}.`);
+					return { status: response.status, bytes: response.arrayBuffer };
+				},
+				say,
+			);
+			before += file.bytes;
 			const digest = hex(await crypto.subtle.digest('SHA-256', bytes));
 			if (!fitsFile(file, bytes.byteLength, digest)) throw new Error(`${file.name} is not the expected file (it has ${bytes.byteLength} bytes and the digest ${digest.slice(0, 12)}…): it was refused.`);
 			got.push({ name: file.name, bytes });

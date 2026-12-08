@@ -37,7 +37,8 @@ export interface SciGraphSettings {
 
 export interface SettingEntry {
 	id: keyof SciGraphSettings;
-	type: 'text' | 'dropdown' | 'toggle' | 'number' | 'slider';
+	/** `folder`: a text field that suggests the vault's folders and takes any text (a query). */
+	type: 'text' | 'folder' | 'dropdown' | 'toggle' | 'number' | 'slider';
 	default: string | boolean | number;
 	group: string | null;
 	name: string;
@@ -52,7 +53,7 @@ export interface SettingEntry {
 export const SETTINGS: SettingEntry[] = [
 	{
 		id: 'literatureQuery',
-		type: 'text',
+		type: 'folder',
 		default: '',
 		group: null,
 		name: 'Literature notes',

@@ -1,6 +1,6 @@
 {
 	"name": "sci-graph",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"description": "Turns a corpus of scientific publications converted to Markdown into a typed knowledge graph.",
 	"main": "main.js",
 	"type": "module",

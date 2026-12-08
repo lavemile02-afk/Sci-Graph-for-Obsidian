@@ -64,6 +64,14 @@ export class MapNames {
 	private lastView: View | null = null;
 	private laidAt = -Infinity;
 	private theme: Theme | null = null;
+	/** For each level, the numbers of the regions with a work shown; null until told. */
+	private live: readonly ReadonlySet<number>[] | null = null;
+
+	/** A region none of whose works is shown has no name. */
+	setLive(live: readonly ReadonlySet<number>[]): void {
+		this.live = live;
+		this.laidView = null;
+	}
 
 	/** The regions of each level and where their names go, in the view's units. */
 	setRegions(levels: readonly (readonly MapRegion[])[], place: (r: MapRegion) => { x: number; y: number }): void {
@@ -99,6 +107,7 @@ export class MapNames {
 		this.placed = [];
 		this.layer.removeChildren();
 		this.laidView = null;
+		this.live = null;
 	}
 
 	setTheme(theme: Theme): void {
@@ -151,7 +160,7 @@ export class MapNames {
 		let made = 0;
 		let pending = false;
 		for (const item of this.items) {
-			if (f.alpha(item.level) < MIN_ALPHA) continue;
+			if (f.alpha(item.level) < MIN_ALPHA || this.live?.[item.level]?.has(item.region.n) === false) continue;
 			const w = item.width * 1.05;
 			const h = item.height * 1.15;
 			const x = f.worldX + item.x * f.scale - w / 2;

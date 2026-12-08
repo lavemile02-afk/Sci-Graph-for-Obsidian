@@ -67,12 +67,13 @@ To install it by hand, download `main.js`, `manifest.json` and `styles.css` from
 
 Each paper is one Markdown note, with its reference list at the end (as produced by PDF converters such as Marker or Docling).
 
-When the plugin is first enabled, a window walks you through these steps; the command **Show the getting-started guide** brings it back.
+When the plugin is first enabled, a short window leads to the work graph; the command **Show the getting-started guide** brings it back. Until there is a map, the graph shows the three steps that lead to it, each with its button:
 
-1. In the window or the settings, set **Literature notes** to the folder (or query) that holds your papers.
-2. Run **Get the references of the literature notes** to complete the reference lists from OpenAlex and Crossref. This step is optional: the plugin already reads the lists written in your notes.
-3. Run **Compute the vectors of the works** (the first time, it asks before downloading a 30 MB model).
-4. Run **Recompute the map**, then **Open the work graph**.
+1. **Choose your notes**: set **Literature notes** to the folder (or query) that holds your papers.
+2. **Download the model**: about 30 MB, once, after you agree.
+3. **Build the map**.
+
+To complete the reference lists from OpenAlex and Crossref, run **Get the references of the literature notes**. This is optional: the plugin already reads the lists written in your notes.
 
 ## Privacy, network and downloads
 

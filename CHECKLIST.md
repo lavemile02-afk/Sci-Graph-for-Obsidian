@@ -11,13 +11,20 @@ Scripts that drive the whole flow (all passed on 2026-12-07): `node scripts/map-
 ## Opening
 
 - [x] (live) On a first install (no `data.json`) the **Welcome to Sci-Graph** window opens by itself, its folder list closed; a second load of the plugin does not show it.
-- [x] (live) In the window: the folder field suggests the vault's folders, the count of notes follows it and the notes are read again; **Get the references** shows its plan before anything is sent; **Build the map** asks before the model download (declined: the button comes back) and, the model present, ends on **Build again**; **Open the work graph** closes the window.
+- [x] (live) The window says what the plugin does and that the catalogues exist, and has two buttons: **Open the work graph** (opens the graph, closes the window) and **Close**.
+- [x] (live) Settings, **Literature notes**: the field suggests the vault's folders, and takes a query (`tag:paper`) as typed.
+- [x] (live) In the Map, lowering **Visible works** removes the bundled strings of the works hidden, shortly after the slider rests; raising it brings them back.
+- [x] (live) A region none of whose works is shown has no name.
+- [x] (live) While the idle animation plays, the region names fade almost out; the click that stops it brings them back.
+- [x] (live) Settings, Vectors: when the map was made with another model than **Model for the map**, a row says so and its **Recompute the map** button does it; otherwise (or without a map) the row is hidden.
 - [x] (obsidian-check) The command "Sci-Graph: Show the getting-started guide" shows the window again.
 - [x] (live) No error notice appears when the plugin is enabled.
 - [x] (live) The ribbon has "Open the work sheet", "Open the work graph" and "Search the corpus". The first opens a single **Work sheet** tab in the right sidebar.
 - [x] (live) With no note open, the sheet says "No work to show yet.", centered and in the muted text color.
 - [x] (live) The command "Sci-Graph: Open the work sheet" brings back the same tab (still one tab after a second run).
-- [x] (live) An empty vault gives no error, "No work to show yet.", and the graph says "No literature notes found." (seen before the fix of the Map's empty message as "No map yet…"; the message now follows the cause: no notes first, then no map).
+- [x] (live) An empty vault gives no error and "No work to show yet."; the Map shows the guide to a first map (below).
+- [x] (live) Without a map, the Map shows **Your map in three steps**: the notes counted (with a word when the whole vault is read), **Open the model settings** (the settings open at the model's row, outlined), then **Build the map**, available once the model is there. The download shows a bar in the settings, in its notice and in the guide; building shows its progress in the guide, which gives way to the map.
+- [x] (live) With no notes found, the first step says so and offers **Choose the folder**; light and dark theme.
 - [x] (live) A `data.json` holding removed settings and a saved style `default` opens with no notice and no error; the graph opens on the Map.
 
 ## Work sheet and margin buttons
@@ -46,7 +53,7 @@ Scripts that drive the whole flow (all passed on 2026-12-07): `node scripts/map-
 - [x] (live) Delete a note: the works citing it still list it, as a ghost.
 - [x] (live) In `.sci-graph/`: `works/` has one small file per note; `episodes/` holds only `inbox/` until an import or a source runs; `cache/snapshot.jsonl.gz` exists after use.
 - [x] (live) With `Literature notes` pointing at an empty folder, the Chronological style shows "No literature notes found." and **Open settings**.
-- [x] (live, then fixed in `overlays.ts` `showEmpty`) The same empty state in the Map style: with zero literature notes the Map says "No literature notes found." and **Open settings**, whether or not a map exists; "No map yet…" only appears when there are notes and no map.
+- [x] (live) In the Map style with a map and zero literature notes: "No literature notes found." and **Open settings**; without a map, the guide to a first map instead.
 
 ## Ghost view and integration
 

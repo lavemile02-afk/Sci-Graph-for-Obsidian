@@ -14,6 +14,7 @@ export class Plugin {}
 export class Setting {}
 export class HoverPopover {}
 export class SecretComponent {}
+export class ProgressBarComponent {}
 export class SuggestModal {}
 export class FuzzySuggestModal {}
 export class Component {}
